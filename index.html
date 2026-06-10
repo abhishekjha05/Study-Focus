@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Study Focus - A professional Pomodoro timer and productivity app for deep work.">
+  <meta name="theme-color" content="#0f172a">
+  <title>Study Focus - Professional Pomodoro Timer</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%237dd3fc'/><circle cx='50' cy='50' r='35' fill='%230f172a'/><text x='50' y='65' font-size='50' font-weight='bold' fill='%237dd3fc'>S</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <svg class="logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" fill="currentColor" opacity="0.1"/>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="50" cy="20" r="4" fill="currentColor"/>
+          <line x1="50" y1="20" x2="50" y2="50" stroke="currentColor" stroke-width="2"/>
+          <line x1="50" y1="50" x2="70" y2="50" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span>Study Focus</span>
+      </div>
+      <div class="nav-controls">
+        <button id="statsBtn" class="nav-btn" title="View statistics">📊 Stats</button>
+        <button id="settingsBtn" class="nav-btn" title="Settings">⚙️ Settings</button>
+        <button id="themeToggleBtn" class="nav-btn" title="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Timer Section -->
+    <section class="timer-section">
+      <div class="timer-card">
+        <div class="session-indicator" id="sessionIndicator">Focus Session</div>
+        <div class="timer-display">
+          <div class="time" id="timeDisplay">25:00</div>
+          <div class="session-info" id="sessionInfo">Get ready to focus</div>
+        </div>
+        <div class="timer-controls">
+          <button id="startPauseBtn" class="btn btn-primary">▶ Start</button>
+          <button id="skipBtn" class="btn btn-secondary">⏭ Skip</button>
+          <button id="resetBtn" class="btn btn-secondary">🔄 Reset</button>
+        </div>
+        <div class="progress-ring-container">
+          <svg class="progress-ring" width="120" height="120" viewBox="0 0 120 120">
+            <circle class="progress-ring-bg" cx="60" cy="60" r="54" />
+            <circle class="progress-ring-fill" id="progressRing" cx="60" cy="60" r="54" />
+          </svg>
+          <div class="cycles-info" id="cyclesInfo">Cycle 1 / 4</div>
+        </div>
+      </div>
+
+      <!-- Audio Control -->
+      <div class="audio-section">
+        <h3>🎵 Ambient Sounds</h3>
+        <div class="sound-grid">
+          <label class="sound-option">
+            <input type="radio" name="sound" value="none" checked>
+            <span class="sound-label">None</span>
+          </label>
+          <label class="sound-option">
+            <input type="radio" name="sound" value="rain">
+            <span class="sound-label">🌧 Rain</span>
+          </label>
+          <label class="sound-option">
+            <input type="radio" name="sound" value="cafe">
+            <span class="sound-label">☕ Cafe</span>
+          </label>
+          <label class="sound-option">
+            <input type="radio" name="sound" value="forest">
+            <span class="sound-label">🌲 Forest</span>
+          </label>
+          <label class="sound-option">
+            <input type="radio" name="sound" value="lofi">
+            <span class="sound-label">🎧 Lo-fi</span>
+          </label>
+          <label class="sound-option">
+            <input type="radio" name="sound" value="custom">
+            <span class="sound-label">📤 Custom</span>
+          </label>
+        </div>
+        <div class="audio-controls">
+          <label class="file-upload">
+            <input id="customAudioInput" type="file" accept="audio/*" hidden>
+            <span>Upload Custom Audio</span>
+          </label>
+          <div class="volume-control">
+            <span>🔊</span>
+            <input id="volumeSlider" type="range" min="0" max="100" value="50" class="slider">
+            <span id="volumePercent">50%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Tasks -->
+      <div class="card">
+        <h3>📋 Tasks</h3>
+        <form id="taskForm" class="task-form">
+          <input type="text" id="taskInput" placeholder="Add a new task..." autocomplete="off">
+          <button type="submit" class="btn btn-small">+</button>
+        </form>
+        <ul id="taskList" class="task-list"></ul>
+      </div>
+
+      <!-- Notes -->
+      <div class="card">
+        <h3>📝 Quick Notes</h3>
+        <textarea id="notesArea" placeholder="Write quick notes..."></textarea>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="card">
+        <h3>⚡ Quick Actions</h3>
+        <div class="quick-actions">
+          <button id="focusModeBtn" class="quick-action-btn">⛶ Focus Mode</button>
+          <button id="resetAllBtn" class="quick-action-btn">🔄 Reset All</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ Settings</h2>
+        <button class="close-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+      <div class="settings-grid">
+        <div class="setting-group">
+          <label>Focus Duration (min)</label>
+          <input type="number" id="focusDurationInput" min="1" max="60" value="25">
+        </div>
+        <div class="setting-group">
+          <label>Short Break (min)</label>
+          <input type="number" id="shortBreakInput" min="1" max="30" value="5">
+        </div>
+        <div class="setting-group">
+          <label>Long Break (min)</label>
+          <input type="number" id="longBreakInput" min="1" max="60" value="15">
+        </div>
+        <div class="setting-group">
+          <label>Cycles Until Long Break</label>
+          <input type="number" id="cyclesInput" min="1" max="10" value="4">
+        </div>
+        <div class="setting-group">
+          <label>
+            <input type="checkbox" id="notificationsToggle" checked>
+            Enable Notifications
+          </label>
+        </div>
+        <div class="setting-group">
+          <label>
+            <input type="checkbox" id="soundToggle" checked>
+            Enable Sound Alert
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="statsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📊 Statistics</h2>
+        <button class="close-btn" id="closeStatsBtn">&times;</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="todayPomodoros">0</div>
+          <div class="stat-label">Today's Pomodoros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalFocusTime">0h</div>
+          <div class="stat-label">Total Focus Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="thisWeekPomodoros">0</div>
+          <div class="stat-label">This Week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="longestStreak">0</div>
+          <div class="stat-label">Longest Streak</div>
+        </div>
+      </div>
+      <div class="stats-chart">
+        <canvas id="statsChart" width="400" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Elements -->
+  <audio id="audio-rain" loop></audio>
+  <audio id="audio-cafe" loop></audio>
+  <audio id="audio-forest" loop></audio>
+  <audio id="audio-lofi" loop></audio>
+  <audio id="audio-custom" loop></audio>
+  <audio id="notificationSound"></audio>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Study Focus • Open source productivity tool • Press <kbd>Space</kbd> to start/pause • Press <kbd>F</kbd> for focus mode</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
